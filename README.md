@@ -43,21 +43,21 @@ Host: Windows PC, 16 GB RAM, VirtualBox.
 ### 1. pfSense installed and configured
 Ran the setup wizard (hostname, DNS 1.1.1.1 / 8.8.8.8, Europe/London time zone, new admin password). Verified WAN and LAN addresses on the console and dashboard.
 
-![pfSense console](screenshots/pfsense-console-wan-lan.png)
-![pfSense dashboard](screenshots/pfsense-dashboard.png)
+![pfSense console](pfsense-console-wan-lan.png)
+![pfSense dashboard](pfsense-dashboard.png)
 
 ### 2. Client behind the firewall
 IAM-DC1 got an address on the lab network with pfSense as gateway. `tracert` shows the first hop is pfSense (192.168.50.1), then the home router, then the internet.
 
-![DC1 ipconfig](screenshots/ipconfig.png)
-![Baseline tracert](screenshots/pfsense-baseline-tracert.png)
+![DC1 ipconfig](ipconfig.png)
+![Baseline tracert](pfsense-baseline-tracert.png)
 
 ### 3. Firewall rule
 Added a rule on the LAN tab, above the default allow rule: **Block, IPv4, ICMP, source LAN subnets, destination 8.8.8.8, logging on.**
 
-![LAN rules before](screenshots/pfsense-lan-rules-before.png)
-![Block rule form](screenshots/pfsense-block-rule-form.png)
-![LAN rules after](screenshots/pfsense-lan-rules-after.png)
+![LAN rules before](pfsense-lan-rules-before.png)
+![Block rule form](pfsense-block-rule-form.png)
+![LAN rules after](pfsense-lan-rules-after.png)
 
 ### 4. Testing the rule
 - `ping 8.8.8.8` from DC1: **100% loss** (blocked).
@@ -65,9 +65,9 @@ Added a rule on the LAN tab, above the default allow rule: **Block, IPv4, ICMP, 
 
 The block entries then show in the pfSense firewall log.
 
-![Blocked ping](screenshots/pfsense-block-test-ping.png)
-![Control ping](screenshots/pfsense-control-ping.png)
-![pfSense firewall log](screenshots/pfsense-firewall-log-block.png)
+![Blocked ping](pfsense-block-test-ping.png)
+![Control ping](pfsense-control-ping.png)
+![pfSense firewall log](pfsense-firewall-log-block.png)
 
 ### 5. Forwarding logs to Wazuh
 pfSense: Status > System Logs > Settings > Remote Logging, sending **Firewall Events** to `192.168.0.24:514`.
@@ -87,16 +87,16 @@ On Wazuh I added a syslog listener to `ossec.conf` that only accepts the pfSense
 
 Checked that `wazuh-remoted` was listening on UDP 514 and that pfSense packets were arriving.
 
-![pfSense remote logging](screenshots/pfsense-remote-syslog-settings.png)
-![Wazuh server IP](screenshots/wazuh-server-ip.png)
-![Wazuh syslog listener config](screenshots/wazuh-syslog-listener-config.png)
-![Wazuh listening on 514](screenshots/wazuh-listening-514.png)
-![Wazuh receiving pfSense syslog](screenshots/wazuh-receiving-pfsense-syslog.png)
+![pfSense remote logging](pfsense-remote-syslog-settings.png)
+![Wazuh server IP](wazuh-server-ip.png)
+![Wazuh syslog listener config](wazuh-syslog-listener-config.png)
+![Wazuh listening on 514](wazuh-listening-514.png)
+![Wazuh receiving pfSense syslog](wazuh-receiving-pfsense-syslog.png)
 
 ### 6. Seeing the events in Wazuh
 Pings were blocked and arrived, but **no alert fired**, because Wazuh has no default rule for pfSense `filterlog` lines. To confirm the logs were arriving I temporarily set `<logall>yes</logall>` so they were stored in `archives.log`:
 
-![Wazuh archive shows blocked events](screenshots/wazuh-archive-pfsense-block-events.png)
+![Wazuh archive shows blocked events](wazuh-archive-pfsense-block-events.png)
 
 ### 7. Custom detection rule
 Added to `/var/ossec/etc/rules/local_rules.xml`:
@@ -117,11 +117,11 @@ After restarting `wazuh-manager`, the next blocked pings produced alerts:
 Rule: 100200 (level 7) -> 'pfSense firewall blocked traffic (lab test)'
 ```
 
-![Wazuh alert for rule 100200](screenshots/wazuh-alert-rule-100200.png)
+![Wazuh alert for rule 100200](wazuh-alert-rule-100200.png)
 
 The same alerts in the Wazuh dashboard (Threat Hunting > Events):
 
-![Wazuh dashboard showing pfSense blocked-traffic alerts](screenshots/wazuh-dashboard-alert.png)
+![Wazuh dashboard showing pfSense blocked-traffic alerts](wazuh-dashboard-alert.png)
 
 Afterwards I set `<logall>` back to `no` and restarted `wazuh-manager`, so full event archiving was only on while troubleshooting.
 
